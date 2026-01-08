@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crypto Trade Journal</title>
+    <style>
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #38bdf8;
+        }
+
+        .card {
+            background: #020617;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            background: #020617;
+            color: #e5e7eb;
+            border: 1px solid #1e293b;
+        }
+
+        textarea {
+            grid-column: span 3;
+            resize: none;
+            height: 70px;
+        }
+
+        button {
+            background: #38bdf8;
+            color: #020617;
+            font-weight: 600;
+            cursor: pointer;
+            grid-column: span 3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        th {
+            background: #020617;
+            color: #38bdf8;
+            position: sticky;
+            top: 0;
+        }
+
+        .positive {
+            color: #22c55e;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📊 Crypto Trade Journal</h1>
+
+        <div class="card">
+            <form id="tradeForm">
+                <input placeholder="Coin (BTC, ETH...)" required />
+                <select required>
+                    <option value="">Direction</option>
+                    <option>Long</option>
+                    <option>Short</option>
+                </select>
+                <input type="number" placeholder="PnL (+ / -)" required />
+
+                <input placeholder="Confirmations" />
+                <input placeholder="BTC Correlation" />
+                <input placeholder="Volume" />
+
+                <input type="time" required />
+                <input type="date" required />
+                <textarea placeholder="Observations"></textarea>
+
+                <button type="submit">Save Trade</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <table id="tradeTable">
+                <thead>
+                    <tr>
+                        <th>Coin</th>
+                        <th>Dir</th>
+                        <th>PnL</th>
+                        <th>Confirmations</th>
+                        <th>BTC Corr</th>
+                        <th>Volume</th>
+                        <th>Time</th>
+                        <th>Date</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="footer">Built for professional crypto journaling</div>
+    </div>
+
+    <script>
+        const form = document.getElementById('tradeForm');
+        const tbody = document.querySelector('#tradeTable tbody');
+
+        function renderTable() {
+            tbody.innerHTML = '';
+            trades.forEach((t, i) => addRow(t, i));
+        }
+
+        function deleteTrade(index) {
+            if (!confirm('Delete this trade?')) return;
+            trades.splice(index, 1);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            renderTable();
+        }
+
+        function editTrade(index) {
+            const t = trades[index];
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach((el, i) => el.value = t[i]);
+            trades.splice(index, 1);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            renderTable();
+        }
+
+        const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+        renderTable();
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const data = [...form.querySelectorAll('input, select, textarea')].map(i => i.value);
+            trades.push(data);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            addRow(data);
+            form.reset();
+        });
+
+        function addRow(data, index) {
+            const tr = document.createElement('tr');
+            data.forEach((v, i) => {
+                const td = document.createElement('td');
+                td.textContent = v;
+                if (i === 2) td.className = v >= 0 ? 'positive' : 'negative';
+                tr.appendChild(td);
+            });
+
+            const actionsTd = document.createElement('td');
+            const editBtn = document.createElement('button');
+            editBtn.textContent = 'Edit';
+            editBtn.style.marginRight = '6px';
+            editBtn.onclick = () => editTrade(index);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => deleteTrade(index);
+
+            actionsTd.appendChild(editBtn);
+            actionsTd.appendChild(deleteBtn);
+            tr.appendChild(actionsTd);
+
+            tbody.appendChild(tr);
+        }
+    
+    </script>
+</body>
+
+</html>
